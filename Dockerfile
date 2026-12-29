@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim AS ui
 WORKDIR /ui
 COPY frontend/ .
-RUN npm install --no-audit --no-fund --include=optional --no-save @fontsource-variable/archivo@5 @fontsource/courier-prime@5 @rollup/rollup-linux-x64-gnu@4.62.2 && node fonts.cjs && npm run build
+RUN npm install --no-audit --no-fund --include=optional --no-save @fontsource-variable/archivo@5 @fontsource/courier-prime@5 @rollup/rollup-linux-x64-gnu@4.62.2 @esbuild/linux-x64@0.27.3 && node fonts.cjs && npm run build
 FROM python:3.12-slim
 WORKDIR /game
 COPY requirements-runtime.txt .
