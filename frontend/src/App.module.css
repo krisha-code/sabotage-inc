@@ -1,0 +1,9 @@
+.title{font-size:clamp(2.8rem,13vw,4.5rem);letter-spacing:-.075em;line-height:.9;margin:1.3rem 0}
+.brand{display:flex;gap:.55rem;align-items:center;font-weight:bold}
+.logo{display:inline-block;width:18px;height:21px;border:2px solid;background:var(--sheet);box-shadow:3px 3px var(--print-copy),6px 6px var(--dispatch-copy);margin-right:.35rem;color:var(--ink);transform:rotate(-10deg)}
+.code{display:block;font-size:clamp(2rem,11vw,3.5rem);letter-spacing:.1em}
+.strip{display:flex;border-block:2px solid;padding:.6rem 0;margin:1.3rem 0;align-items:center;gap:.4rem;flex-wrap:wrap}
+.strip span{flex:auto;text-align:center;font-weight:bold}
+:global(#root){color:var(--ink)!important}
+:global(a.light){background:none;color:var(--ink)}
+:global(fieldset){border:0;padding:0;margin:0}
