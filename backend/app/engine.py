@@ -130,6 +130,7 @@ def action(r,p,d):
         return
     if kind=='LEAVE':
         p.withdrawn=True
+        if r.phase=='SEATING' and len(active(r))>=4:seat(r)
         r.transfer()
         return
     if i==r.host:

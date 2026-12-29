@@ -1,4 +1,4 @@
-import asyncio,contextlib,os
+import asyncio
 from collections import defaultdict,deque
 from pathlib import Path
 from fastapi import FastAPI,WebSocket,Request,HTTPException,WebSocketDisconnect
@@ -70,7 +70,11 @@ async def timer(r):
                 return
             epoch=r.epoch
             if r.deadline and now()>=r.deadline and engine.advance(r,epoch):broadcast(r)
-            elif r.mode=='solo' and engine.run_bots(r):broadcast(r)
+            elif r.mode=='solo':
+                try:
+                    if engine.run_bots(r):broadcast(r)
+                except ValueError:
+                    if not r.deadline or now()<r.deadline:raise
             delay=min(1,max(.001,r.deadline-now())) if r.deadline else 1
             if getattr(r,'pending',None):delay=min(delay,max(.001,min(r.pending.values())-now()))
         try:await asyncio.wait_for(r.wake.wait(),delay)
@@ -173,6 +177,8 @@ async def socket(ws:WebSocket,code:str):
                 p.last=now()
                 broadcast(r)
 
+if (dist/'fonts').is_dir():
+    app.mount('/fonts',StaticFiles(directory=dist/'fonts'))
 app.mount('/assets',StaticFiles(directory=dist/'assets',check_dir=False))
 @app.get('/{path:path}')
 async def index(path:str):return FileResponse(dist/'index.html')
