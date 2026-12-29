@@ -1,0 +1,7 @@
+work
+outputs
+**/node_modules
+**/dist
+**/__pycache__
+.git
+.env

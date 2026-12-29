@@ -1,0 +1,9 @@
+work/
+outputs/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.env
+.venv/
+screenshots/
