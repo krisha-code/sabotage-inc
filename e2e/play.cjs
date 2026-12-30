@@ -41,7 +41,10 @@ async function size(p, label) {
     fullPage: true,
   });
   assert(
-    await p.evaluate((wValue) => document.documentElement.scrollWidth <= wValue,w),
+    await p.evaluate(
+      (wValue) => document.documentElement.scrollWidth <= wValue,
+      w,
+    ),
     "overflow " + label + " " + w,
   );
 }
@@ -60,7 +63,9 @@ async function run(browser, mode, n) {
       if (bridge) {
         await p.route("**/*", async (r) => {
           const path = new URL(r.request().url()).pathname;
-          if (path.startsWith("/api/")) {
+          if (path === "/health") {
+            await r.fulfill({ json: { ok: true } });
+          } else if (path.startsWith("/api/")) {
             const d = await new Promise((resolve) => {
               pending[k] = resolve;
               send(k, "post", { path, body: r.request().postDataJSON() });
