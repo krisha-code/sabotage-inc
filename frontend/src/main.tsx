@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { enterOffice } from "./office";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -70,35 +71,38 @@ function Home() {
   );
 }
 function Entry({ kind }: { kind: string }) {
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), [kind]);
   const nav = useNavigate(),
     [error, err] = useState(""),
     [busy, set] = useState(false),
     [code, change] = useState(useParams().code?.toUpperCase() || "");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
     set(true);
     err("");
     try {
-      const r = await fetch(
+      const roomCode = await enterOffice(
         kind === "solo"
           ? "/api/demo"
           : "/api/rooms" +
               (kind === "join" ? "/" + encodeURIComponent(code) + "/join" : ""),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            Object.fromEntries(new FormData(e.currentTarget)),
-          ),
-          signal: AbortSignal.timeout(45000),
-        },
+        JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
+        controller.signal,
       );
-      const d = await r.json();
-      if (!r.ok) err(d.detail);
-      else nav("/room/" + d.code);
-    } catch {
-      err("Could not reach the office. Try again.");
+      if (!controller.signal.aborted) nav("/room/" + roomCode);
+    } catch (cause) {
+      if (!controller.signal.aborted)
+        err(
+          cause instanceof Error && cause.constructor === Error
+            ? cause.message
+            : "Connection interrupted. Check your connection and try again.",
+        );
     } finally {
+      request.current = null;
       set(false);
     }
   }
@@ -152,6 +156,12 @@ function Entry({ kind }: { kind: string }) {
           />
         </label>
         <p role="alert">{error}</p>
+        {busy && (
+          <p role="status">
+            Connecting to the office. After a break this can take about a
+            minute. Keep this page open.
+          </p>
+        )}
         <button className="primary" disabled={busy}>
           {busy
             ? "Waking the office…"
